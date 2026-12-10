@@ -1,0 +1,102 @@
+asyncapi: 3.0.0
+info:
+  title: User Events Service
+  version: 1.0.0
+  description: Контракт событий жизненного цикла пользователя
+
+channels:
+  userCreated:
+    address: users.events.created
+    messages:
+      UserCreatedMsg:
+        $ref: '#/components/messages/UserCreated'
+  userUpdated:
+    address: users.events.updated
+    messages:
+      UserUpdatedMsg:
+        $ref: '#/components/messages/UserUpdated'
+
+operations:
+  sendUserCreated:
+    action: send
+    channel:
+      $ref: '#/channels/userCreated'
+    x-go-send-func: PublishUserCreated
+  receiveUserCreated:
+    action: receive
+    channel:
+      $ref: '#/channels/userCreated'
+    x-go-subscribe-func: SubscribeUserCreated
+
+  sendUserUpdated:
+    action: send
+    channel:
+      $ref: '#/channels/userUpdated'
+    x-go-send-func: PublishUserUpdated
+  receiveUserUpdated:
+    action: receive
+    channel:
+      $ref: '#/channels/userUpdated'
+    x-go-subscribe-func: SubscribeUserUpdated
+
+components:
+  messages:
+    UserCreated:
+      payload:
+        $ref: '#/components/schemas/UserCreatedPayload'
+    UserUpdated:
+      payload:
+        $ref: '#/components/schemas/UserUpdatedPayload'
+
+  schemas:
+    UserCreatedPayload:
+      type: object
+      required:
+        - user_id
+        - email
+        - created_at
+      properties:
+        user_id:
+          type: string
+          x-go-name: UserID
+          x-go-type: uuid.UUID
+          x-go-type-import:
+            path: github.com/google/uuid
+        email:
+          type: string
+        full_name:
+          type: string
+          x-go-name: FullName
+        created_at:
+          type: string
+          x-go-name: CreatedAt
+          x-go-type: time.Time
+          x-go-type-import:
+            path: time
+
+    UserUpdatedPayload:
+      type: object
+      required:
+        - user_id
+        - updated_at
+      properties:
+        user_id:
+          type: string
+          x-go-name: UserID
+          x-go-type: uuid.UUID
+          x-go-type-import:
+            path: github.com/google/uuid
+        email:
+          type: string
+        full_name:
+          type: string
+          x-go-name: FullName
+        is_active:
+          type: boolean
+          x-go-name: IsActive
+        updated_at:
+          type: string
+          x-go-name: UpdatedAt
+          x-go-type: time.Time
+          x-go-type-import:
+            path: time
