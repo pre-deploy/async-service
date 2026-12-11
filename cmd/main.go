@@ -9,6 +9,7 @@ import (
 	"syscall"
 	"time"
 
+	asyncapi "github.com/pre-deploy/async-service/internal/api/async"
 	"github.com/pre-deploy/async-service/internal/config"
 	"github.com/pre-deploy/async-service/internal/domain"
 	natstransport "github.com/pre-deploy/async-service/internal/transport/nats"
@@ -52,9 +53,9 @@ func main() {
 	defer broker.Close()
 
 	// 2. Создаем сгенерированный контроллер с обработчиком ошибок (Nak при сбое)
-	ctrl, err := natstransport.NewAppController(
+	ctrl, err := asyncapi.NewAppController(
 		broker,
-		natstransport.WithErrorHandler(func(ctx context.Context, topic string, msg *extensions.AcknowledgeableBrokerMessage, err error) {
+		asyncapi.WithErrorHandler(func(ctx context.Context, topic string, msg *extensions.AcknowledgeableBrokerMessage, err error) {
 			log.Printf("error processing message on %s: %v", topic, err)
 			msg.Nak()
 		}),
@@ -89,13 +90,13 @@ func main() {
 				email := fmt.Sprintf("ivan%d@example.com", i)
 
 				if err := userService.RegisterUser(ctx, email, &name); err != nil {
-					log.Printf("[%d/100] ошибка регистрации: %v", i, err)
+					log.Printf("[%d] ошибка регистрации: %v", i, err)
 				} else {
-					log.Printf("[%d/100] отправлено событие для %s", i, email)
+					log.Printf("[%d] отправлено событие для %s", i, email)
 				}
 			}
 		}
-		log.Println("все 100 тестовых сообщений успешно отправлены")
+		log.Println("все тестовые сообщений успешно отправлены")
 	}()
 
 	<-ctx.Done()

@@ -4,15 +4,16 @@ import (
 	"context"
 	"fmt"
 
+	asyncapi "github.com/pre-deploy/async-service/internal/api/async"
 	"github.com/pre-deploy/async-service/internal/domain"
 )
 
 type Subscriber struct {
-	ctrl    *AppController
+	ctrl    *asyncapi.AppController
 	service domain.UserService
 }
 
-func NewSubscriber(ctrl *AppController, service domain.UserService) *Subscriber {
+func NewSubscriber(ctrl *asyncapi.AppController, service domain.UserService) *Subscriber {
 	return &Subscriber{
 		ctrl:    ctrl,
 		service: service,
@@ -21,7 +22,7 @@ func NewSubscriber(ctrl *AppController, service domain.UserService) *Subscriber 
 
 // Start регистрирует обработчики на все топики
 func (s *Subscriber) Start(ctx context.Context) error {
-	err := s.ctrl.SubscribeUserCreated(ctx, func(ctx context.Context, msg UserCreatedMessage) error {
+	err := s.ctrl.SubscribeUserCreated(ctx, func(ctx context.Context, msg asyncapi.UserCreatedMessage) error {
 		event := domain.UserCreatedEvent{
 			UserID:    msg.Payload.UserID,
 			Email:     msg.Payload.Email,
@@ -34,7 +35,7 @@ func (s *Subscriber) Start(ctx context.Context) error {
 		return fmt.Errorf("subscribe user created: %w", err)
 	}
 
-	err = s.ctrl.SubscribeUserUpdated(ctx, func(ctx context.Context, msg UserUpdatedMessage) error {
+	err = s.ctrl.SubscribeUserUpdated(ctx, func(ctx context.Context, msg asyncapi.UserUpdatedMessage) error {
 		event := domain.UserUpdatedEvent{
 			UserID:    msg.Payload.UserID,
 			Email:     msg.Payload.Email,

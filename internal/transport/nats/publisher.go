@@ -3,20 +3,21 @@ package natstransport
 import (
 	"context"
 
+	asyncapi "github.com/pre-deploy/async-service/internal/api/async"
 	"github.com/pre-deploy/async-service/internal/domain"
 )
 
 type Publisher struct {
-	ctrl *AppController // Сгенерированный контроллер из asyncapi.gen.go
+	ctrl *asyncapi.AppController // Сгенерированный контроллер из asyncapi.gen.go
 }
 
-func NewPublisher(ctrl *AppController) *Publisher {
+func NewPublisher(ctrl *asyncapi.AppController) *Publisher {
 	return &Publisher{ctrl: ctrl}
 }
 
 func (p *Publisher) PublishUserCreated(ctx context.Context, event domain.UserCreatedEvent) error {
-	msg := UserCreatedMessage{
-		Payload: UserCreatedPayloadSchema{
+	msg := asyncapi.UserCreatedMessage{
+		Payload: asyncapi.UserCreatedPayloadSchema{
 			UserID:    event.UserID,
 			Email:     event.Email,
 			FullName:  event.FullName,
@@ -27,8 +28,8 @@ func (p *Publisher) PublishUserCreated(ctx context.Context, event domain.UserCre
 }
 
 func (p *Publisher) PublishUserUpdated(ctx context.Context, event domain.UserUpdatedEvent) error {
-	msg := UserUpdatedMessage{
-		Payload: UserUpdatedPayloadSchema{
+	msg := asyncapi.UserUpdatedMessage{
+		Payload: asyncapi.UserUpdatedPayloadSchema{
 			UserID:    event.UserID,
 			Email:     event.Email,
 			FullName:  event.FullName,
