@@ -8,28 +8,6 @@ import (
 	"github.com/google/uuid"
 )
 
-// События домена
-type UserCreatedEvent struct {
-	UserID    uuid.UUID
-	Email     string
-	FullName  *string
-	CreatedAt time.Time
-}
-
-type UserUpdatedEvent struct {
-	UserID    uuid.UUID
-	Email     *string
-	FullName  *string
-	IsActive  *bool
-	UpdatedAt time.Time
-}
-
-// EventPublisher — исходящий порт (реализуется в transport/nats)
-type EventPublisher interface {
-	PublishUserCreated(ctx context.Context, event UserCreatedEvent) error
-	PublishUserUpdated(ctx context.Context, event UserUpdatedEvent) error
-}
-
 // UserService — контракт доменной службы
 type UserService interface {
 	// Входящие обработчики событий

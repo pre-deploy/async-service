@@ -4,10 +4,12 @@ import (
 	"context"
 	"fmt"
 	"log"
+	"os"
 	"os/signal"
 	"syscall"
 	"time"
 
+	"github.com/pre-deploy/async-service/internal/config"
 	"github.com/pre-deploy/async-service/internal/domain"
 	natstransport "github.com/pre-deploy/async-service/internal/transport/nats"
 
@@ -21,19 +23,26 @@ func main() {
 	ctx, stop := signal.NotifyContext(context.Background(), syscall.SIGINT, syscall.SIGTERM)
 	defer stop()
 
+	// Config from environment
+	var cfg, err = config.MustLoad()
+	if err != nil {
+		log.Fatalf("failed to parse config: %v", err)
+		os.Exit(1)
+	}
+
 	// 1. Инициализируем брокер NATS JetStream со стримом на все события пользователей
 	broker, err := natsjetstream.NewController(
-		"nats://192.168.122.3:4222",
+		cfg.NATS.URL,
 		natsjetstream.WithConnectionOpts(
-			natsio.UserInfo("admin", "admin2000"),
+			natsio.UserInfo(cfg.NATS.UserName, cfg.NATS.Password),
 		),
 		natsjetstream.WithStreamConfig(jetstream.StreamConfig{
-			Name:     "USERS_EVENTS",
-			Subjects: []string{"users.events.>"}, // <домен>.<сущность>.<событие>.<регион/версия>
+			Name:     cfg.NATS.JSStreamName,
+			Subjects: cfg.NATS.JSSstreamSubj, // <домен>.<сущность>.<событие>.<регион/версия>
 		}),
 		natsjetstream.WithConsumerConfig(jetstream.ConsumerConfig{
-			Name:      "user-service-worker2", // Обязательное имя консьюмера - Должно быть уникальным для микросервиса, иначе, будет балансировка
-			Durable:   "user-service-worker2",
+			Name:      cfg.NATS.JSConsumerName, // Обязательное имя консьюмера - Должно быть уникальным для микросервиса, иначе, будет балансировка
+			Durable:   cfg.NATS.JSConsumerDurable,
 			AckPolicy: jetstream.AckExplicitPolicy,
 		}),
 	)
