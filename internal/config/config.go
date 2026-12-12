@@ -1,5 +1,3 @@
-//go:build !goverter
-
 package config
 
 import (
@@ -12,7 +10,7 @@ type Config struct {
 	NATS natstransport.Config `envPrefix:"ASYNC_NATS_"`
 }
 
-func MustLoad() (Config, error) {
+func Load() (Config, error) {
 	var cfg Config
 	if err := env.Parse(&cfg); err != nil {
 		return cfg, err
