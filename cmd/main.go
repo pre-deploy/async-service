@@ -2,7 +2,6 @@ package main
 
 import (
 	"context"
-	"log"
 	"log/slog"
 	"os"
 	"os/signal"
@@ -77,7 +76,7 @@ func main() {
 	ctrl, err := asyncapi.NewAppController(
 		broker,
 		asyncapi.WithErrorHandler(func(ctx context.Context, topic string, msg *extensions.AcknowledgeableBrokerMessage, err error) {
-			log.Printf("error processing message on %s: %v", topic, err)
+			slog.Error("error processing message", "topic", topic, "error", err)
 			msg.Nak()
 		}),
 	)
@@ -99,5 +98,5 @@ func main() {
 	}
 	userService.RegisterUser(ctx, "123", new("Hello"))
 	<-ctx.Done()
-	log.Println("shutting down gracefully...")
+	slog.Info("shutting down gracefully...")
 }

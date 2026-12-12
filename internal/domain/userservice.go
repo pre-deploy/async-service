@@ -2,7 +2,7 @@ package domain
 
 import (
 	"context"
-	"fmt"
+	"log/slog"
 
 	"time"
 
@@ -30,13 +30,13 @@ func NewUserService(pub EventPublisher) UserService {
 
 func (s *userService) HandleUserCreated(ctx context.Context, event UserCreatedEvent) error {
 	// Бизнес-логика реакции на создание пользователя (например, сохранение проекции в БД)
-	fmt.Printf("[DOMAIN] Пользователь создан: %s (%s)\n", event.UserID, event.Email)
+	slog.Info("User created", "UserID", event.UserID, "Email", event.Email)
 	return nil
 }
 
 func (s *userService) HandleUserUpdated(ctx context.Context, event UserUpdatedEvent) error {
 	// Бизнес-логика реакции на изменение свойств
-	fmt.Printf("[DOMAIN] Пользователь обновлен: %s\n", event.UserID)
+	slog.Info("User updated", "UserID", event.UserID)
 	return nil
 }
 
