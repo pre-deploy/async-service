@@ -10,6 +10,7 @@ import (
 	asyncapi "github.com/pre-deploy/async-service/internal/api/async"
 	"github.com/pre-deploy/async-service/internal/config"
 	"github.com/pre-deploy/async-service/internal/domain"
+	"github.com/pre-deploy/async-service/internal/transport"
 	natstransport "github.com/pre-deploy/async-service/internal/transport/nats"
 
 	"golang.org/x/sync/errgroup"
@@ -19,10 +20,6 @@ import (
 	natsio "github.com/nats-io/nats.go"
 	"github.com/nats-io/nats.go/jetstream"
 )
-
-type Runner interface {
-	Run(ctx context.Context) error
-}
 
 func main() {
 	exitCode := 0
@@ -94,7 +91,7 @@ func main() {
 
 	// 4. Запускаем все Runner-компоненты через errgroup
 	g, gCtx := errgroup.WithContext(ctx)
-	runners := []Runner{
+	runners := []transport.Runner{
 		subscriber,
 	}
 
