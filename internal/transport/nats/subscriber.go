@@ -3,25 +3,54 @@ package natstransport
 import (
 	"context"
 	"fmt"
+	"log/slog"
+	"time"
 
 	asyncapi "github.com/pre-deploy/async-service/internal/api/async"
 	"github.com/pre-deploy/async-service/internal/domain"
 )
 
+const shutdownTimeout = 10 * time.Second
+
 type Subscriber struct {
 	ctrl    *asyncapi.AppController
 	service domain.UserService
+	logger  *slog.Logger
 }
 
-func NewSubscriber(ctrl *asyncapi.AppController, service domain.UserService) *Subscriber {
+func NewSubscriber(ctrl *asyncapi.AppController, service domain.UserService, logger *slog.Logger) *Subscriber {
+	if logger == nil {
+		logger = slog.Default()
+	}
 	return &Subscriber{
 		ctrl:    ctrl,
 		service: service,
+		logger:  logger,
 	}
 }
 
-// Start регистрирует обработчики на все топики
-func (s *Subscriber) Start(ctx context.Context) error {
+// Run регистрирует обработчики на все топики и блокируется до отмены контекста.
+func (s *Subscriber) Run(ctx context.Context) error {
+	if err := s.subscribe(ctx); err != nil {
+		return err
+	}
+
+	s.logger.Info("nats subscriber started")
+
+	<-ctx.Done()
+
+	s.logger.Info("shutting down nats subscriber")
+
+	shutdownCtx, cancel := context.WithTimeout(context.Background(), shutdownTimeout)
+	defer cancel()
+
+	s.ctrl.Close(shutdownCtx)
+
+	s.logger.Info("nats subscriber stopped")
+	return nil
+}
+
+func (s *Subscriber) subscribe(ctx context.Context) error {
 	err := s.ctrl.SubscribeUserCreated(ctx, func(ctx context.Context, msg asyncapi.UserCreatedMessage) error {
 		event := domain.UserCreatedEvent{
 			UserID:    msg.Payload.UserID,

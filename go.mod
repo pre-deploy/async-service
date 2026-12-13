@@ -7,6 +7,7 @@ require (
 	github.com/google/uuid v1.6.0
 	github.com/lerenn/asyncapi-codegen v0.65.0
 	github.com/nats-io/nats.go v1.56.0
+	golang.org/x/sync v0.25.0
 )
 
 require (
